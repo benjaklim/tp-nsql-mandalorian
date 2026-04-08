@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mandalorian Imperial Rental Terminal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <style>
+        :root {
+            --sw-yellow: #FFE81F; 
+            --sw-blue: #4BD5EE;   
+            --sw-red: #FF0000;   
+            --sw-green: #2FF924;
+            --bg-dark: #080808;
+            --card-bg: rgba(20, 20, 20, 0.85); 
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: url('fondo.png'); 
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            color: white;
+            font-family: 'Courier New', Courier, monospace; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            z-index: 2000;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+
+        h1.terminal-title {
+            color: var(--sw-yellow);
+            text-align: center;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 232, 31, 0.7);
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--sw-yellow);
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        .sw-card {
+            background-color: var(--card-bg);
+            border: 1px solid #333;
+            border-radius: 0; 
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px); 
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sw-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--sw-blue);
+            box-shadow: 0 0 15px rgba(75, 213, 238, 0.4);
+        }
+
+        .sw-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            width: 10px; height: 10px;
+            border-top: 2px solid #555;
+            border-left: 2px solid #555;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            color: #ccc;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-id {
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 5px;
+            border: 1px solid;
+            display: inline-block;
+            margin-bottom: 1rem;
+            width: 100%;
+            text-align: center;
+        }
+
+        .status-disponible {
+            color: var(--sw-green);
+            border-color: var(--sw-green);
+            text-shadow: 0 0 5px rgba(47, 249, 36, 0.5);
+        }
+
+        .status-reservado {
+            color: var(--sw-yellow);
+            border-color: var(--sw-yellow);
+            text-shadow: 0 0 5px rgba(255, 232, 31, 0.5);
+            animation: pulse 1.5s infinite; 
+        }
+
+        .status-alquilado {
+            color: var(--sw-red);
+            border-color: var(--sw-red);
+            text-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+        }
+
+        .sw-btn {
+            border-radius: 0;
+            text-transform: uppercase;
+            font-weight: bold;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-reserve {
+            background-color: transparent;
+            color: var(--sw-yellow);
+            border: 1px solid var(--sw-yellow);
+        }
+
+        .btn-reserve:hover {
+            background-color: var(--sw-yellow);
+            color: black;
+            box-shadow: 0 0 10px var(--sw-yellow);
+        }
+
+        .btn-pay {
+            background-color: transparent;
+            color: var(--sw-green);
+            border: 1px solid var(--sw-green);
+        }
+
+        .btn-pay:hover {
+            background-color: var(--sw-green);
+            color: black;
+            box-shadow: 0 0 10px var(--sw-green);
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes titleLoad {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+    </style>
+</head>
+<body>
+    
+    <div id="app" class="container mt-5 pb-5">
+        <div class="text-center">
+            <h1 class="terminal-title">>> IMPERIAL_RENTAL_TERMINAL_v1.38 <<</h1>
+        </div>
+        
+        <div class="row">
+            <div v-for="cap in capitulos" :key="cap.id" class="col-xl-3 col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 sw-card">
+                    <div class="card-body d-flex flex-column justify-content-between text-center">
+                        <div>
+                            <p class="card-id">[ LOG_ID: {{ cap.id }} ]</p>
+                            <h5 class="card-title">{{ cap.titulo }}</h5>
+                        </div>
+                        
+                        <div>
+                            <div :class="['status-badge', 'status-' + cap.estado]">
+                                {{ cap.estado === 'disponible' ? '> TRANSMISIÓN LIBRE' : '> ' + cap.estado.toUpperCase() }}
+                            </div>
+                            
+                            <button v-if="cap.estado === 'disponible'" 
+                                    @click="reservar(cap.id)" 
+                                    class="btn sw-btn btn-reserve w-100">
+                                INICIAR RESERVA
+                            </button>
+                            
+                            <button v-if="cap.estado === 'reservado'" 
+                                    @click="pagar(cap.id)" 
+                                    class="btn sw-btn btn-pay w-100">
+                                CONFIRMAR PAGO [$100]
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+        createApp({
+            data() {
+                return {
+                    capitulos: []
+                }
+            },
+            methods: {
+                async cargarCapitulos() {
+                    try {
+                        const response = await fetch('/capitulos');
+                        this.capitulos = await response.json();
+                    } catch (error) {
+                        console.error("Error cargando transmisiones:", error);
+                    }
+                },
+                async reservar(id) {
+                    try {
+                        const response = await fetch(`/reservar/${id}`, { method: 'POST' });
+                        if(response.ok) {
+                            console.log(`Transmisión ${id} reservada.`);
+                            this.cargarCapitulos(); 
+                        }
+                    } catch (error) {
+                        console.error("Error en protocolo de reserva:", error);
+                    }
+                },
+                async pagar(id) {
+                    try {
+                        const response = await fetch('/pagar', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                numero: id,
+                                precio: 100
+                            })
+                        });
+                        if(response.ok) {
+                            console.log(`Pago confirmado para transmisión ${id}.`);
+                            this.cargarCapitulos(); 
+                        }
+                    } catch (error) {
+                        console.error("Error en protocolo de pago:", error);
+                    }
+                }
+            },
+            mounted() {
+                this.cargarCapitulos();
+                setInterval(this.cargarCapitulos, 5000); 
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>
